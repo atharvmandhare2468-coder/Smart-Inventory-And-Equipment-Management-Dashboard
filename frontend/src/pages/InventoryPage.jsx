@@ -210,15 +210,35 @@ function InventoryPage() {
         }
     };
 
+
+    const exportInventoryExcel = () => {
+
+    window.open(
+        "http://127.0.0.1:8000/inventory/export/excel",
+        "_blank"
+    );
+};
+
     return (
         <Container sx={{ mt: 4 }}>
 
             <Typography
-                variant="h3"
-                gutterBottom
-            >
-                Smart Inventory Dashboard
-            </Typography>
+    variant="h3"
+    gutterBottom
+>
+    Smart Inventory Dashboard
+</Typography>
+
+<Button
+    variant="contained"
+    color="success"
+    sx={{
+        mb: 3
+    }}
+    onClick={exportInventoryExcel}
+>
+    Export Inventory Excel
+</Button>
 
             <Grid
                 container

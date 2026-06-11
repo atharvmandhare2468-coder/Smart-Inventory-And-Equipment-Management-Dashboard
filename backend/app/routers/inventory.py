@@ -1,6 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
+import pandas as pd
+from fastapi.responses import FileResponse
+import tempfile
+
 from app.database import get_session
 from app.models.inventory import Inventory
 from app.schemas.inventory import InventoryCreate, InventoryUpdate
@@ -170,6 +174,47 @@ def category_distribution(
 
     return categories
 
+
+@router.get("/export/excel")
+def export_inventory_excel(
+    session: Session = Depends(get_session)
+):
+    items = session.exec(
+        select(Inventory)
+    ).all()
+
+    data = []
+
+    for item in items:
+        data.append({
+    "ID": item.id,
+    "Item Name": item.item_name,
+    "Category": item.category,
+    "Quantity": item.quantity,
+    "Minimum Quantity": item.minimum_quantity,
+    "Unit Price": item.unit_price,
+    "Supplier": item.supplier,
+    "Location": item.location
+})
+
+    df = pd.DataFrame(data)
+
+    temp_file = tempfile.NamedTemporaryFile(
+        delete=False,
+        suffix=".xlsx"
+    )
+
+    df.to_excel(
+        temp_file.name,
+        index=False
+    )
+
+    return FileResponse(
+        temp_file.name,
+        media_type=
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        filename="Inventory_Report.xlsx"
+    )   
 
 
 
