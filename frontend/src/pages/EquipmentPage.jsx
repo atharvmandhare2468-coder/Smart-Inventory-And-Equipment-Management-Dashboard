@@ -580,16 +580,12 @@ const handleDelete = async (
 
                             <TableCell>
 
-                                <Button
-                                    size="small"
-                                    onClick={() =>
-                                        handleEdit(
-                                            item
-                                        )
-                                    }
-                                >
-                                    Edit
-                                </Button>
+                               <Button
+    size="small"
+    onClick={() => handleEdit(item)}
+>
+    Edit
+</Button>
 
                                 <Button
                                     size="small"
