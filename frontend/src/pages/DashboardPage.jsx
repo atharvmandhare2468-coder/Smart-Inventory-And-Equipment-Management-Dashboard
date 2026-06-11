@@ -2,7 +2,8 @@ import {
     Typography,
     Grid,
     Card,
-    CardContent
+    CardContent,
+    Button
 } from "@mui/material";
 
 import {
@@ -128,6 +129,14 @@ function DashboardPage() {
     }
 };
 
+const exportDashboardPDF = () => {
+
+    window.open(
+        "http://127.0.0.1:8000/dashboard/export/pdf",
+        "_blank"
+    );
+};
+
 
     return (
         <div
@@ -136,11 +145,22 @@ function DashboardPage() {
             }}
         >
             <Typography
-                variant="h4"
-                gutterBottom
-            >
-                Smart Inventory & Equipment Management Dashboard
-            </Typography>
+    variant="h4"
+    gutterBottom
+>
+    Smart Inventory & Equipment Management Dashboard
+</Typography>
+
+<Button
+    variant="contained"
+    color="error"
+    sx={{
+        mb: 3
+    }}
+    onClick={exportDashboardPDF}
+>
+    Download Dashboard PDF
+</Button>
 
             <Grid
                 container
