@@ -17,6 +17,4 @@ class Maintenance(SQLModel, table=True):
 
 
 
-
-
     

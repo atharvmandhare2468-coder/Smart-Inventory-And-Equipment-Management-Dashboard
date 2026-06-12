@@ -9,7 +9,9 @@ from app.models.maintenance import Maintenance
 from app.routers import breakdown
 from app.models.breakdown import Breakdown
 from app.routers import dashboard
+from app.routers import import_router
 from fastapi.middleware.cors import CORSMiddleware
+
 
 
 app = FastAPI(
@@ -63,7 +65,10 @@ app.include_router(
     tags=["Dashboard"]
 )
 
-
+app.include_router(
+    import_router.router,
+    tags=["Import"]
+)
 
 @app.get("/")
 def home():

@@ -6,6 +6,10 @@ from app.models.equipment import Equipment
 from app.schemas.equipment import EquipmentCreate, EquipmentUpdate
 from app.models.maintenance import Maintenance
 from app.models.breakdown import Breakdown
+import pandas as pd
+import tempfile
+
+from fastapi.responses import FileResponse
 
 router = APIRouter()
 
@@ -163,4 +167,46 @@ def equipment_reliability(
         })
 
     return result
+
+
+@router.get("/export/excel")
+def export_equipment_excel(
+    session: Session = Depends(get_session)
+):
+    items = session.exec(
+        select(Equipment)
+    ).all()
+
+    data = []
+
+    for item in items:
+        data.append({
+            "ID": item.id,
+            "Equipment Name": item.equipment_name,
+            "Department": item.department,
+            "Status": item.status,
+            "Installation Date": item.installation_date,
+            "Location": item.location,
+            "Manufacturer": item.manufacturer
+        })
+
+    df = pd.DataFrame(data)
+
+    temp_file = tempfile.NamedTemporaryFile(
+        delete=False,
+        suffix=".xlsx"
+    )
+
+    df.to_excel(
+        temp_file.name,
+        index=False
+    )
+
+    return FileResponse(
+        temp_file.name,
+        media_type=
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        filename="Equipment_Report.xlsx"
+    )
+
 

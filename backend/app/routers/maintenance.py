@@ -8,6 +8,11 @@ from app.schemas.maintenance import (
     MaintenanceUpdate
 )
 
+import pandas as pd
+import tempfile
+
+from fastapi.responses import FileResponse
+
 router = APIRouter()
 
 
@@ -95,3 +100,39 @@ def delete_maintenance(
 
 
 
+@router.get("/export/excel")
+def export_maintenance_excel(
+    session: Session = Depends(get_session)
+):
+    items = session.exec(
+        select(Maintenance)
+    ).all()
+
+    data = []
+
+    for item in items:
+        data.append({
+            "ID": item.id,
+            "Equipment ID": item.equipment_id,
+            "Maintenance Type": item.maintenance_type,
+            "Date": item.date,
+            "Remarks": item.remarks
+        })
+
+    df = pd.DataFrame(data)
+
+    temp_file = tempfile.NamedTemporaryFile(
+        delete=False,
+        suffix=".xlsx"
+    )
+
+    df.to_excel(
+        temp_file.name,
+        index=False
+    )
+
+    return FileResponse(
+        temp_file.name,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        filename="Maintenance_Report.xlsx"
+    )

@@ -6,7 +6,8 @@ import {
     deleteInventory,
     updateInventory,
     getInventorySummary,
-    getCategoryDistribution
+    getCategoryDistribution,
+    importInventory
 } from "../services/inventoryService";
 
 import {
@@ -23,7 +24,9 @@ import {
     TableRow,
     Grid,
     Card,
-    CardContent
+    CardContent,
+    Snackbar,
+    Alert   
 } from "@mui/material";
 
 import {
@@ -45,6 +48,16 @@ function InventoryPage() {
 
     const [searchTerm, setSearchTerm] =
         useState("");
+
+    const [selectedFile, setSelectedFile] =
+    useState(null);
+
+const [snackbar, setSnackbar] =
+    useState({
+        open: false,
+        message: "",
+        severity: "success"
+    });
 
     const [summary, setSummary] =
         useState({
@@ -210,6 +223,46 @@ function InventoryPage() {
         }
     };
 
+    const handleImport = async () => {
+
+    if (!selectedFile) {
+        alert("Please select a file.");
+        return;
+    }
+
+    try {
+
+        const result =
+            await importInventory(selectedFile);
+
+        setSnackbar({
+            open: true,
+            message:
+                `Imported ${result.rows_imported} records. ` +
+                `Skipped ${result.duplicates_skipped} duplicates.`,
+            severity: "success"
+        });
+
+        setSelectedFile(null);
+
+        await loadInventory();
+        await loadSummary();
+        await loadCategoryData();
+
+    } catch (error) {
+
+        console.log(error);
+
+        setSnackbar({
+            open: true,
+            message:
+                error.response?.data?.detail ||
+                "Import failed",
+            severity: "error"
+        });
+    }
+};
+
 
     const exportInventoryExcel = () => {
 
@@ -229,16 +282,7 @@ function InventoryPage() {
     Smart Inventory Dashboard
 </Typography>
 
-<Button
-    variant="contained"
-    color="success"
-    sx={{
-        mb: 3
-    }}
-    onClick={exportInventoryExcel}
->
-    Export Inventory Excel
-</Button>
+
 
             <Grid
                 container
@@ -499,19 +543,60 @@ label={({ name, percent }) =>
         />
     </Grid>
 
-    <Grid size={{ xs: 12 }}>
-        <Button
-            fullWidth
-            variant="contained"
-            onClick={handleSave}
-        >
-            {
-                editingId
-                    ? "Update Item"
-                    : "Add Item"
+    <Grid
+    size={{ xs: 12 }}
+    sx={{
+        display: "flex",
+        gap: 2,
+        flexWrap: "wrap"
+    }}
+>
+    <Button
+        variant="contained"
+        onClick={handleSave}
+    >
+        {
+            editingId
+                ? "Update Item"
+                : "Add Item"
+        }
+    </Button>
+
+    <Button
+        variant="outlined"
+        component="label"
+    >
+        Choose Excel/CSV
+
+        <input
+            hidden
+            type="file"
+            accept=".xlsx,.csv"
+            onChange={(e) =>
+                setSelectedFile(
+                    e.target.files[0]
+                )
             }
-        </Button>
-    </Grid>
+        />
+    </Button>
+
+    <Button
+        variant="contained"
+        color="success"
+        onClick={handleImport}
+    >
+        Import Inventory
+    </Button>
+
+    <Button
+        variant="contained"
+        color="secondary"
+        onClick={exportInventoryExcel}
+    >
+        Export Excel
+    </Button>
+</Grid>
+
 
 </Grid>
             </Paper>
@@ -649,6 +734,38 @@ label={({ name, percent }) =>
 
                 </Table>
             </TableContainer>
+
+
+            <Snackbar
+    open={snackbar.open}
+    autoHideDuration={4000}
+    onClose={() =>
+        setSnackbar({
+            ...snackbar,
+            open: false
+        })
+    }
+    anchorOrigin={{
+        vertical: "bottom",
+        horizontal: "right"
+    }}
+>
+    <Alert
+        severity={snackbar.severity}
+        variant="filled"
+        onClose={() =>
+            setSnackbar({
+                ...snackbar,
+                open: false
+            })
+        }
+    >
+        {snackbar.message}
+    </Alert>
+</Snackbar> 
+
+
+        
 
         </Container>
     );

@@ -11,7 +11,9 @@ import {
     TableCell,
     TableContainer,
     TableHead,
-    TableRow
+    TableRow,
+    Snackbar,
+    Alert
 } from "@mui/material";
 
 import {
@@ -25,7 +27,9 @@ import {
     updateEquipment,
     deleteEquipment,
     getEquipmentSummary,
-    getEquipmentReliability
+    getEquipmentReliability,
+    importEquipment,
+    exportEquipment
 } from "../services/equipmentService";
 
 import {
@@ -62,6 +66,9 @@ function EquipmentPage() {
 
     const [searchTerm, setSearchTerm] =
         useState("");
+
+    const [selectedFile, setSelectedFile] =
+    useState(null);
 
     const [formData, setFormData] =
         useState({
@@ -217,6 +224,73 @@ const handleDelete = async (
                 searchTerm.toLowerCase()
             )
     );
+
+
+    const handleImport = async () => {
+
+    if (!selectedFile) {
+        alert("Please select a file.");
+        return;
+    }
+
+    try {
+
+        const result =
+            await importEquipment(selectedFile);
+
+        alert(
+            `Imported ${result.rows_imported} records.\nSkipped ${result.duplicates_skipped} duplicates.`
+        );
+
+        setSelectedFile(null);
+
+        loadEquipment();
+        loadSummary();
+
+    } catch (error) {
+
+        console.log(error);
+
+        alert(
+            error.response?.data?.detail ||
+            "Import failed"
+        );
+    }
+};
+
+const handleExport = async () => {
+
+    try {
+
+        const blob =
+            await exportEquipment();
+
+        const url =
+            window.URL.createObjectURL(blob);
+
+        const link =
+            document.createElement("a");
+
+        link.href = url;
+
+        link.download =
+            "Equipment_Report.xlsx";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+    } catch (error) {
+
+        console.log(error);
+
+        alert(
+            "Failed to export equipment data."
+        );
+    }
+};
 
     return (
         <div
@@ -447,20 +521,64 @@ const handleDelete = async (
             />
         </Grid>
 
-        <Grid size={{ xs: 12 }}>
-            <Button
-                variant="contained"
-                onClick={handleAdd}
-            >
-                {
-                    editingId
-                        ? "Update Equipment"
-                        : "Add Equipment"
-                }
-            </Button>
-        </Grid>
+        <Grid
+    size={{ xs: 12 }}
+    sx={{
+        display: "flex",
+        gap: 2,
+        flexWrap: "wrap"
+    }}
+>
+    <Button
+        variant="contained"
+        onClick={handleAdd}
+    >
+        {
+            editingId
+                ? "Update Equipment"
+                : "Add Equipment"
+        }
+    </Button>
 
-    </Grid>
+    <Button
+        variant="outlined"
+        component="label"
+    >
+        Choose Excel/CSV
+
+        <input
+            hidden
+            type="file"
+            accept=".xlsx,.csv"
+            onChange={(e) =>
+                setSelectedFile(
+                    e.target.files[0]
+                )
+            }
+        />
+    </Button>
+
+    <Button
+        variant="contained"
+        color="success"
+        onClick={handleImport}
+    >
+        Import Equipment
+    </Button>
+
+    <Button
+    variant="contained"
+    color="secondary"
+    onClick={handleExport}
+>
+    Export Excel
+</Button>
+
+
+</Grid>
+
+</Grid>
+
 </Paper>    
 
 <Paper

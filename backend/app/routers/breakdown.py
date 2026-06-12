@@ -1,6 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
+import pandas as pd
+import tempfile
+
+from fastapi.responses import FileResponse
+
 from app.database import get_session
 from app.models.breakdown import Breakdown
 from app.schemas.breakdown import (
@@ -94,3 +99,41 @@ def delete_breakdown(
     return {
         "message": "Breakdown record deleted successfully"
     }
+
+@router.get("/export/excel")
+def export_breakdown_excel(
+    session: Session = Depends(get_session)
+):
+    items = session.exec(
+        select(Breakdown)
+    ).all()
+
+    data = []
+
+    for item in items:
+        data.append({
+            "ID": item.id,
+            "Equipment ID": item.equipment_id,
+            "Breakdown Date": item.breakdown_date,
+            "Cause": item.cause,
+            "Downtime Hours": item.downtime_hours,
+            "Resolution": item.resolution
+        })
+
+    df = pd.DataFrame(data)
+
+    temp_file = tempfile.NamedTemporaryFile(
+        delete=False,
+        suffix=".xlsx"
+    )
+
+    df.to_excel(
+        temp_file.name,
+        index=False
+    )
+
+    return FileResponse(
+        temp_file.name,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        filename="Breakdown_Report.xlsx"
+    )

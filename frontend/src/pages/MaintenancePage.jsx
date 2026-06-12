@@ -11,7 +11,9 @@ import {
     TableCell,
     TableContainer,
     TableHead,
-    TableRow
+    TableRow,
+    Snackbar,
+    Alert
 } from "@mui/material";
 
 import {
@@ -23,7 +25,9 @@ import {
     getMaintenance,
     createMaintenance,
     updateMaintenance,
-    deleteMaintenance
+    deleteMaintenance,
+    importMaintenance,
+    exportMaintenance
 } from "../services/maintenanceService";
 
 function MaintenancePage() {
@@ -36,6 +40,16 @@ function MaintenancePage() {
 
     const [searchTerm, setSearchTerm] =
         useState("");
+
+    const [selectedFile, setSelectedFile] =
+    useState(null);
+
+const [snackbar, setSnackbar] =
+    useState({
+        open: false,
+        message: "",
+        severity: "success"
+    });
 
     const [formData, setFormData] =
         useState({
@@ -165,6 +179,53 @@ const handleDelete = async (id) => {
                 searchTerm.toLowerCase()
             )
     );
+
+    const handleImport = async () => {
+
+    if (!selectedFile) {
+        alert("Please select a file.");
+        return;
+    }
+
+    try {
+
+        const result =
+            await importMaintenance(selectedFile);
+
+        setSnackbar({
+            open: true,
+            message:
+                `Imported ${result.rows_imported} records. ` +
+                `Skipped ${result.duplicates_skipped} duplicates.`,
+            severity: "success"
+        });
+
+        setSelectedFile(null);
+
+        loadMaintenance();
+
+    } catch (error) {
+
+        console.log(error);
+
+        setSnackbar({
+            open: true,
+            message:
+                error.response?.data?.detail ||
+                "Import failed",
+            severity: "error"
+        });
+    }
+};
+
+    const handleExport = () => {
+
+    window.open(
+        "http://127.0.0.1:8000/maintenance/export/excel",
+        "_blank"
+    );
+};
+
 
     return (
         <div
@@ -325,18 +386,59 @@ const handleDelete = async (id) => {
             />
         </Grid>
 
-        <Grid size={{ xs: 12 }}>
-            <Button
-                variant="contained"
-                onClick={handleAdd}
-            >
-                {
-                    editingId
-                        ? "Update Maintenance"
-                        : "Add Maintenance"
-                }
-            </Button>
-        </Grid>
+        <Grid
+    size={{ xs: 12 }}
+    sx={{
+        display: "flex",
+        gap: 2,
+        flexWrap: "wrap"
+    }}
+>
+    <Button
+        variant="contained"
+        onClick={handleAdd}
+    >
+        {
+            editingId
+                ? "Update Maintenance"
+                : "Add Maintenance"
+        }
+    </Button>
+
+    <Button
+        variant="outlined"
+        component="label"
+    >
+        Choose Excel/CSV
+
+        <input
+            hidden
+            type="file"
+            accept=".xlsx,.csv"
+            onChange={(e) =>
+                setSelectedFile(
+                    e.target.files[0]
+                )
+            }
+        />
+    </Button>
+
+    <Button
+        variant="contained"
+        color="success"
+        onClick={handleImport}
+    >
+        Import Maintenance
+    </Button>
+
+    <Button
+        variant="contained"
+        color="secondary"
+        onClick={handleExport}
+    >
+        Export Excel
+    </Button>
+</Grid>
 
     </Grid>
 </Paper>
@@ -441,6 +543,35 @@ const handleDelete = async (id) => {
         </Table>
     </TableContainer>
 </Paper>
+
+
+<Snackbar
+    open={snackbar.open}
+    autoHideDuration={4000}
+    onClose={() =>
+        setSnackbar({
+            ...snackbar,
+            open: false
+        })
+    }
+    anchorOrigin={{
+        vertical: "bottom",
+        horizontal: "right"
+    }}
+>
+    <Alert
+        severity={snackbar.severity}
+        variant="filled"
+        onClose={() =>
+            setSnackbar({
+                ...snackbar,
+                open: false
+            })
+        }
+    >
+        {snackbar.message}
+    </Alert>
+</Snackbar>
 
 
 
