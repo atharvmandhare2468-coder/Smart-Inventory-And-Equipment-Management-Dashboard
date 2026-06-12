@@ -30,9 +30,11 @@ import {
 } from "@mui/material";
 
 import {
-    PieChart,
-    Pie,
-    Cell,
+    BarChart,
+    Bar,
+    XAxis,
+    YAxis,
+    CartesianGrid,
     Tooltip,
     Legend,
     ResponsiveContainer
@@ -382,34 +384,64 @@ const [snackbar, setSnackbar] =
     </Typography>
 
     <ResponsiveContainer
-        width="100%"
-        height={300}
-    >
-        <PieChart>
-            <Pie
-    data={categoryData}
-    dataKey="value"
-    nameKey="name"
-    outerRadius={120}
-labelLine={true}
-label={({ name, percent }) =>
-    `${name} ${(percent * 100).toFixed(0)}%`
-}
->
-    {categoryData.map(
-        (entry, index) => (
-            <Cell
-                key={`cell-${index}`}
-                fill={`hsl(${index * 45}, 70%, 50%)`}
-            />
+    width="100%"
+    height={
+        Math.max(
+            420,
+            categoryData.length * 40
         )
-    )}
-</Pie>
+    }
+>
 
-            <Tooltip />
+        <BarChart
+    data={categoryData}
+    layout="vertical"
+    margin={{
+        top: 20,
+        right: 30,
+        left: 80,
+        bottom: 20
+    }}
+>
+    <CartesianGrid strokeDasharray="3 3" />
 
-            <Legend />
-        </PieChart>
+    <XAxis
+        type="number"
+        tick={{
+            fontSize: 13
+        }}
+    />
+
+    <YAxis
+    type="category"
+    dataKey="name"
+    width={140}
+    tick={{
+        fontSize: 12
+    }}
+/>
+
+    <Tooltip
+    formatter={(value) => [
+        `${value} units`,
+        "Quantity"
+    ]}
+/>
+
+    <Legend
+    verticalAlign="top"
+    height={36}
+/>
+
+    <Bar
+        dataKey="value"
+        name="Quantity"
+        fill="#1976d2"
+        radius={[0, 4, 4, 0]}
+    />
+</BarChart>
+
+
     </ResponsiveContainer>
 </Paper>
 

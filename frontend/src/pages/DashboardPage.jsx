@@ -138,6 +138,33 @@ const exportDashboardPDF = () => {
 };
 
 
+const getStatusColor = (status) => {
+
+    const colors = [
+        "#1976d2",
+        "#2e7d32",
+        "#ed6c02",
+        "#d32f2f",
+        "#6a1b9a",
+        "#00897b",
+        "#5d4037",
+        "#455a64",
+        "#7b1fa2",
+        "#f57c00"
+    ];
+
+    const str = status.toLowerCase();
+
+    let hash = 0;
+
+    for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+
+    return colors[Math.abs(hash) % colors.length];
+};
+
+
     return (
         <div
             style={{
@@ -302,32 +329,35 @@ const exportDashboardPDF = () => {
 
                     
 
-                  <div style={{ width: "100%", height: 350 }}>
+                  <div style={{ width: "100%", height: 420 }}>
     <ResponsiveContainer>
         <PieChart>
             <Pie
                 data={equipmentStatus}
                 dataKey="value"
                 nameKey="name"
-                outerRadius={120}
-                label
+                cx="50%"
+                cy="45%"
+                outerRadius={110}
+                labelLine={false}
+                label={({ name, percent }) =>
+                    `${name} (${(percent * 100).toFixed(0)}%)`
+                }
             >
-                {equipmentStatus.map((entry, index) => (
+                {equipmentStatus.map((entry) => (
                     <Cell
-                        key={`cell-${index}`}
-                        fill={
-                            [
-                                "#2e7d32",
-                                "#ed6c02",
-                                "#d32f2f"
-                            ][index % 3]
-                        }
+                        key={entry.name}
+                        fill={getStatusColor(entry.name)}
                     />
                 ))}
             </Pie>
 
             <Tooltip />
-            <Legend />
+
+            <Legend
+                verticalAlign="bottom"
+                height={50}
+            />
         </PieChart>
     </ResponsiveContainer>
 </div>
@@ -349,7 +379,7 @@ const exportDashboardPDF = () => {
 
         
 
-       <div style={{ width: "100%", height: 350 }}>
+       <div style={{ width: "100%", height: 420 }}>
     <ResponsiveContainer>
         <BarChart
             data={breakdownCauses}
@@ -363,15 +393,25 @@ const exportDashboardPDF = () => {
         >
             <CartesianGrid strokeDasharray="3 3" />
 
-            <XAxis type="number" />
+            <XAxis
+    type="number"
+    tick={{
+        fontSize: 13
+    }}
+/>
 
             <YAxis
-                type="category"
-                dataKey="cause"
-                width={140}
-            />
+    type="category"
+    dataKey="cause"
+    width={180}
+    tick={{
+        fontSize: 13
+    }}
+/>
 
-            <Tooltip />
+            <Tooltip
+    cursor={{ fill: "#f5f5f5" }}
+/>
 
             <Legend />
 
@@ -400,7 +440,7 @@ const exportDashboardPDF = () => {
 
         
 
-        <div style={{ width: "100%", height: 350 }}>
+        <div style={{ width: "100%", height: 420 }}>
     <ResponsiveContainer>
         <LineChart
             data={downtimeTrend}
@@ -408,7 +448,7 @@ const exportDashboardPDF = () => {
                 top: 20,
                 right: 30,
                 left: 20,
-                bottom: 20
+                bottom: 50
             }}
         >
             <CartesianGrid strokeDasharray="3 3" />
@@ -433,9 +473,24 @@ const exportDashboardPDF = () => {
     }}
 />
 
-            <YAxis />
+            <YAxis
+    tick={{
+        fontSize: 13
+    }}
+/>
 
-            <Tooltip />
+            <Tooltip
+    labelFormatter={(value) =>
+        new Date(value).toLocaleDateString(
+            "en-GB",
+            {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            }
+        )
+    }
+/>  
 
             <Legend />
 

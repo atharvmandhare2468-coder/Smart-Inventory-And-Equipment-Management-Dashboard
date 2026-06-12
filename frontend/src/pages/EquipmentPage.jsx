@@ -34,13 +34,14 @@ import {
 
 import {
     ResponsiveContainer,
-    BarChart,
-    Bar,
-    XAxis,
-    YAxis,
-    Tooltip,
-    Legend,
-    Cell
+BarChart,
+Bar,
+XAxis,
+YAxis,
+Tooltip,
+Legend,
+CartesianGrid,
+Cell
 } from "recharts";
 
 function EquipmentPage() {
@@ -740,92 +741,80 @@ const handleExport = async () => {
         variant="h5"
         gutterBottom
     >
-        Breakdown Count by Equipment
+        Equipment Reliability Analysis
     </Typography>
 
     <ResponsiveContainer
         width="100%"
-        height={300}
+        height={
+            Math.max(
+                400,
+                reliabilityData.length * 50
+            )
+        }
     >
         <BarChart
             data={reliabilityData}
+            layout="vertical"
+            margin={{
+                top: 20,
+                right: 30,
+                left: 20,
+                bottom: 20
+            }}
         >
-            <XAxis
-                dataKey="equipment_name"
+            <CartesianGrid
+                strokeDasharray="3 3"
             />
 
-            <YAxis />
+            <XAxis
+                type="number"
+            />
+
+            <YAxis
+                type="category"
+                dataKey="equipment_name"
+                width={Math.min(
+                    Math.max(
+                        ...reliabilityData.map(
+                            item =>
+                                item.equipment_name.length * 8
+                        ),
+                        100
+                    ),
+                    220
+                )}
+                tick={{
+                    fontSize: 12
+                }}
+            />
 
             <Tooltip />
 
-            <Legend />
+            <Legend
+                verticalAlign="top"
+                height={36}
+            />
 
             <Bar
-    dataKey="breakdown_count"
-    name="Breakdowns"
->
-    {reliabilityData.map(
-        (entry, index) => (
-            <Cell
-                key={`breakdown-${index}`}
-                fill={`hsl(${index * 45}, 70%, 50%)`}
+                dataKey="breakdown_count"
+                name="Breakdowns"
+                fill="#1976d2"
+                radius={[0, 4, 4, 0]}
             />
-        )
-    )}
-</Bar>
+
+            <Bar
+                dataKey="downtime_hours"
+                name="Downtime Hours"
+                fill="#ed6c02"
+                radius={[0, 4, 4, 0]}
+            />
         </BarChart>
     </ResponsiveContainer>
 </Paper>
-
-<Paper
-    sx={{
-        p: 3,
-        mt: 4
-    }}
->
-    <Typography
-        variant="h5"
-        gutterBottom
-    >
-        Downtime Hours by Equipment
-    </Typography>
-
-    <ResponsiveContainer
-        width="100%"
-        height={300}
-    >
-        <BarChart
-            data={reliabilityData}
-        >
-            <XAxis
-                dataKey="equipment_name"
-            />
-
-            <YAxis />
-
-            <Tooltip />
-
-            <Legend />
-
-            <Bar
-    dataKey="downtime_hours"
-    name="Downtime Hours"
->
-    {reliabilityData.map(
-        (entry, index) => (
-            <Cell
-                key={`downtime-${index}`}
-                fill={`hsl(${index * 45}, 70%, 50%)`}
-            />
-        )
-    )}
-</Bar>
-        </BarChart>
-    </ResponsiveContainer>
-</Paper>
-
         </div>
     );
 }
 
 export default EquipmentPage;
+
