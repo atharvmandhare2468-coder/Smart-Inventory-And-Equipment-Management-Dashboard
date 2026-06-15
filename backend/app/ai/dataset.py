@@ -80,9 +80,10 @@ def generate_dataset():
                 for m in eq_maintenance
             )
 
-            days_since_last_maintenance = (
-                today - last_maintenance
-            ).days
+            days_since_last_maintenance = max(
+    (today - last_maintenance).days,
+    0
+)
 
         else:
 
@@ -98,9 +99,10 @@ def generate_dataset():
                 for b in eq_breakdowns
             )
 
-            days_since_last_breakdown = (
-                today - last_breakdown
-            ).days
+            days_since_last_breakdown = max(
+    (today - last_breakdown).days,
+    0
+)
 
         else:
 

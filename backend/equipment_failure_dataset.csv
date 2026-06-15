@@ -1,13 +1,13 @@
 equipment_id,equipment_name,age_days,maintenance_count,breakdown_count,total_downtime,avg_downtime,days_since_last_maintenance,days_since_last_breakdown,failure_risk
-1,Compressor Test Rig,364,2,6,26.0,4.333333333333333,5,1,1
-2,Fan Motor Test Rig,516,2,5,17.5,3.5,3,3,1
-3,Diesel Generator DG-01,151,1,4,17.5,4.375,4,5,1
-4,Conveyor Belt CB-02,999,0,2,6.0,3.0,999,5,0
-5,Air Compressor AC-03,2043,0,1,2.0,2.0,999,1,0
-6,Water Pump WP-04,832,0,0,0.0,0.0,999,999,0
-7,CNC Machine CNC-05,1099,0,0,0.0,0.0,999,999,0
-8,Pump A,882,0,0,0.0,0.0,999,999,0
-9,Motor B,1030,0,0,0.0,0.0,999,999,0
-10,Compressor C,1466,0,0,0.0,0.0,999,999,0
-11,Generator D,1663,0,0,0.0,0.0,999,999,0
-12,Conveyor E,2249,0,0,0.0,0.0,999,999,0
+1,Compressor Test Rig,364,7,11,41.0,3.727272727272727,5,0,1
+2,Fan Motor Test Rig,516,7,10,32.5,3.25,3,0,1
+3,Diesel Generator DG-01,151,6,8,29.5,3.6875,4,5,1
+4,Conveyor Belt CB-02,999,5,6,17.0,2.8333333333333335,12,5,1
+5,Air Compressor AC-03,2043,5,4,8.0,2.0,9,1,1
+6,Water Pump WP-04,832,5,3,9.0,3.0,6,46,1
+7,CNC Machine CNC-05,1099,5,3,12.0,4.0,3,41,1
+8,Pump A,882,5,2,9.0,4.5,0,76,0
+9,Motor B,1030,5,2,6.0,3.0,0,71,0
+10,Compressor C,1466,5,2,3.0,1.5,0,66,0
+11,Generator D,1663,5,1,2.0,2.0,0,101,0
+12,Conveyor E,2249,5,1,3.0,3.0,0,96,0
