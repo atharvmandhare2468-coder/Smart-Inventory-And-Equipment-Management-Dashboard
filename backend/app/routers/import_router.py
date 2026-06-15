@@ -8,11 +8,27 @@ from app.models.inventory import Inventory
 from app.models.maintenance import Maintenance
 from app.models.breakdown import Breakdown
 
+
+def normalize_date(value, field_name):
+    try:
+        date = pd.to_datetime(
+            value,
+            errors="raise"
+        )
+
+        return date.strftime("%Y-%m-%d")
+
+    except Exception:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid {field_name}: {value}"
+        )
+    
+
 router = APIRouter(
     prefix="/import",
     tags=["Import"]
 )
-
 
 @router.get("/")
 def import_home():
@@ -77,7 +93,10 @@ async def import_equipment(
 
         equipment_name = str(row["equipment_name"]).strip()
         department = str(row["department"]).strip()
-        installation_date = str(row["installation_date"]).strip()
+        installation_date = normalize_date(
+    row["installation_date"],
+    "installation_date"
+)
 
         existing = session.exec(
             select(Equipment).where(
@@ -254,7 +273,10 @@ async def import_maintenance(
             row["maintenance_type"]
         ).strip()
 
-        date = str(row["date"]).strip()
+        date = normalize_date(
+    row["date"],
+    "date"
+)  
 
         existing = session.exec(
             select(Maintenance).where(
@@ -340,9 +362,10 @@ async def import_breakdown(
     for _, row in df.iterrows():
 
         equipment_id = int(row["equipment_id"])
-        breakdown_date = str(
-            row["breakdown_date"]
-        ).strip()
+        breakdown_date = normalize_date(
+    row["breakdown_date"],
+    "breakdown_date"
+)
 
         cause = str(
             row["cause"]
@@ -382,3 +405,10 @@ async def import_breakdown(
         "rows_imported": imported,
         "duplicates_skipped": duplicates_skipped
     }
+
+
+
+
+
+
+
