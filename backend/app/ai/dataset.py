@@ -149,15 +149,11 @@ def generate_dataset():
     df = pd.DataFrame(dataset)
 
     df.to_csv(
-        "equipment_failure_dataset.csv",
-        index=False
-    )
+    "equipment_failure_dataset.csv",
+    index=False
+)
 
-    print(df)
-
-    print(
-        "\nDataset saved as equipment_failure_dataset.csv"
-    )
+    return df  
 
 
 if __name__ == "__main__":

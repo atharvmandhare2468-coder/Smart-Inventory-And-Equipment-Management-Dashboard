@@ -11,6 +11,7 @@ from app.models.breakdown import Breakdown
 from app.routers import dashboard
 from app.routers import import_router
 from fastapi.middleware.cors import CORSMiddleware
+from app.routers import ai_router
 
 
 
@@ -68,6 +69,12 @@ app.include_router(
 app.include_router(
     import_router.router,
     tags=["Import"]
+)
+
+app.include_router(
+    ai_router.router,
+    prefix="/ai",
+    tags=["AI"]
 )
 
 @app.get("/")

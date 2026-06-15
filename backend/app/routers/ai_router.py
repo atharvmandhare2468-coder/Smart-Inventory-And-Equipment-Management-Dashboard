@@ -1,0 +1,71 @@
+from fastapi import APIRouter
+import pandas as pd
+import joblib
+
+from app.ai.dataset import generate_dataset
+
+router = APIRouter()
+
+model = joblib.load(
+    "app/ai/models/failure_model.pkl"
+)
+
+feature_columns = joblib.load(
+    "app/ai/models/feature_columns.pkl"
+)
+
+
+@router.get("/predictions")
+def get_predictions():
+
+    df = generate_dataset()
+
+    X = df[feature_columns]
+
+    probabilities = model.predict_proba(X)
+
+    results = []
+
+    for i, row in df.iterrows():
+
+        risk_score = round(
+            probabilities[i][1] * 100,
+            2
+        )
+
+        if risk_score >= 70:
+            risk_level = "High"
+            recommendation = (
+                "Schedule immediate inspection"
+            )
+
+        elif risk_score >= 40:
+            risk_level = "Medium"
+            recommendation = (
+                "Plan preventive maintenance"
+            )
+
+        else:
+            risk_level = "Low"
+            recommendation = (
+                "Continue monitoring"
+            )
+
+        results.append({
+            "equipment_id":
+                row["equipment_id"],
+
+            "equipment_name":
+                row["equipment_name"],
+
+            "risk_score":
+                risk_score,
+
+            "risk_level":
+                risk_level,
+
+            "recommendation":
+                recommendation
+        })
+
+    return results
