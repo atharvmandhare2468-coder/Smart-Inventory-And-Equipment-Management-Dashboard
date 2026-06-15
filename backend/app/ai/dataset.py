@@ -116,35 +116,51 @@ def generate_dataset():
 
         dataset.append({
 
-            "equipment_id": eq.id,
+    "equipment_id":
+        eq.id,
 
-            "equipment_name":
-                eq.equipment_name,
+    "equipment_name":
+        eq.equipment_name,
 
-            "age_days":
-                age_days,
+    "department":
+        eq.department,
 
-            "maintenance_count":
-                maintenance_count,
+    "status":
+        eq.status,
 
-            "breakdown_count":
-                breakdown_count,
+    "installation_date":
+        eq.installation_date,
 
-            "total_downtime":
-                total_downtime,
+    "location":
+        eq.location,
 
-            "avg_downtime":
-                avg_downtime,
+    "manufacturer":
+        eq.manufacturer,
 
-            "days_since_last_maintenance":
-                days_since_last_maintenance,
+    "age_days":
+        age_days,
 
-            "days_since_last_breakdown":
-                days_since_last_breakdown,
+    "maintenance_count":
+        maintenance_count,
 
-            "failure_risk":
-                failure_risk
-        })
+    "breakdown_count":
+        breakdown_count,
+
+    "total_downtime":
+        total_downtime,
+
+    "avg_downtime":
+        avg_downtime,
+
+    "days_since_last_maintenance":
+        days_since_last_maintenance,
+
+    "days_since_last_breakdown":
+        days_since_last_breakdown,
+
+    "failure_risk":
+        failure_risk
+})
 
     df = pd.DataFrame(dataset)
 

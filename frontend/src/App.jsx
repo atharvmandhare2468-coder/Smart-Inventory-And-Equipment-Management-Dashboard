@@ -11,6 +11,7 @@ import EquipmentPage from "./pages/EquipmentPage";
 import BreakdownPage from "./pages/BreakdownPage";
 import MaintenancePage from "./pages/MaintenancePage";
 import DashboardPage from "./pages/DashboardPage";
+import PredictiveMaintenancePage from "./pages/PredictiveMaintenancePage";
 
 function App() {
 
@@ -35,6 +36,9 @@ function App() {
 
             case "maintenance":
                 return <MaintenancePage />;
+
+            case "predictive":
+                return <PredictiveMaintenancePage />;
 
             default:
                 return <InventoryPage />;
@@ -144,6 +148,21 @@ function App() {
                 >
                     🛠️ Maintenance
                 </Button>
+
+                <Button
+    fullWidth
+    sx={{
+        color: "white",
+        mb: 1,
+        justifyContent: "flex-start",
+        whiteSpace: "nowrap"
+    }}
+    onClick={() =>
+        setSelectedPage("predictive")
+    }
+>
+    🤖 Predictive Maintenance
+</Button>
 
             </Box>
 

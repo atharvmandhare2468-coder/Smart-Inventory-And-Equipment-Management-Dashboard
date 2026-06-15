@@ -52,20 +52,28 @@ def get_predictions():
             )
 
         results.append({
-            "equipment_id":
-                row["equipment_id"],
+    "equipment_id": row["equipment_id"],
+    "equipment_name": row["equipment_name"],
 
-            "equipment_name":
-                row["equipment_name"],
+    "department": row["department"],
+"status": row["status"],
+"installation_date": row["installation_date"],
+"location": row["location"],
+"manufacturer": row["manufacturer"],
 
-            "risk_score":
-                risk_score,
+    "risk_score": risk_score,
+    "risk_level": risk_level,
+    "recommendation": recommendation,
 
-            "risk_level":
-                risk_level,
-
-            "recommendation":
-                recommendation
-        })
+    "age_days": row["age_days"],
+    "maintenance_count": row["maintenance_count"],
+    "breakdown_count": row["breakdown_count"],
+    "total_downtime": row["total_downtime"],
+    "avg_downtime": row["avg_downtime"],
+    "days_since_last_maintenance":
+        row["days_since_last_maintenance"],
+    "days_since_last_breakdown":
+        row["days_since_last_breakdown"]
+})
 
     return results
