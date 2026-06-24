@@ -1,6 +1,11 @@
 from fastapi import APIRouter
 import pandas as pd
 import joblib
+from app.models.maintenance import Maintenance
+from app.models.breakdown import Breakdown
+from app.database import get_session
+from fastapi import Depends
+from sqlmodel import Session, select
 
 from app.ai.dataset import generate_dataset
 
@@ -77,3 +82,53 @@ def get_predictions():
 })
 
     return results
+
+
+@router.get("/equipment-history/{equipment_id}")
+def get_equipment_history(
+    equipment_id: int,
+    session: Session = Depends(get_session)
+):
+
+    maintenances = session.exec(
+        select(Maintenance)
+        .where(
+            Maintenance.equipment_id == equipment_id
+        )
+    ).all()
+
+    breakdowns = session.exec(
+        select(Breakdown)
+        .where(
+            Breakdown.equipment_id == equipment_id
+        )
+    ).all()
+
+    return {
+        "maintenance_history": [
+            {
+                "date": m.date,
+                "maintenance_type":
+                    m.maintenance_type,
+                "remarks": m.remarks
+            }
+            for m in maintenances
+        ],
+
+        "breakdown_history": [
+            {
+                "breakdown_date":
+                    b.breakdown_date,
+
+                "cause":
+                    b.cause,
+
+                "downtime_hours":
+                    b.downtime_hours,
+
+                "resolution":
+                    b.resolution
+            }
+            for b in breakdowns
+        ]
+    }

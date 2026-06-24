@@ -9,3 +9,15 @@ export const getPredictions = async () => {
 
     return response.data;
 };
+
+
+export const getEquipmentHistory =
+    async (equipmentId) => {
+
+        const response =
+            await axios.get(
+                `${API_URL}/ai/equipment-history/${equipmentId}`
+            );
+
+        return response.data;
+    };

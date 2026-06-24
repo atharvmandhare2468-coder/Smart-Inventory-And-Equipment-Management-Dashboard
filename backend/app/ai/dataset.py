@@ -41,14 +41,25 @@ def generate_dataset():
             if b.equipment_id == eq.id
         ]
 
-        installation_date = datetime.strptime(
-            eq.installation_date,
-            "%Y-%m-%d"
+        print(
+            f"Equipment: {eq.equipment_name}, "
+            f"Date: '{eq.installation_date}'"
         )
 
-        age_days = (
-            today - installation_date
-        ).days
+        try:
+
+            installation_date = datetime.strptime(
+                eq.installation_date,
+                "%Y-%m-%d"
+            )
+
+            age_days = (
+                today - installation_date
+            ).days
+
+        except:
+
+            age_days = 0
 
         maintenance_count = len(
             eq_maintenance
@@ -81,9 +92,9 @@ def generate_dataset():
             )
 
             days_since_last_maintenance = max(
-    (today - last_maintenance).days,
-    0
-)
+                (today - last_maintenance).days,
+                0
+            )
 
         else:
 
@@ -100,15 +111,14 @@ def generate_dataset():
             )
 
             days_since_last_breakdown = max(
-    (today - last_breakdown).days,
-    0
-)
+                (today - last_breakdown).days,
+                0
+            )
 
         else:
 
             days_since_last_breakdown = 999
 
-        # Failure label
         failure_risk = 1 if (
             breakdown_count >= 3
             or total_downtime >= 10
@@ -116,60 +126,66 @@ def generate_dataset():
 
         dataset.append({
 
-    "equipment_id":
-        eq.id,
+            "equipment_id":
+                eq.id,
 
-    "equipment_name":
-        eq.equipment_name,
+            "equipment_name":
+                eq.equipment_name,
 
-    "department":
-        eq.department,
+            "department":
+                eq.department,
 
-    "status":
-        eq.status,
+            "status":
+                eq.status,
 
-    "installation_date":
-        eq.installation_date,
+            "installation_date":
+                eq.installation_date,
 
-    "location":
-        eq.location,
+            "location":
+                eq.location,
 
-    "manufacturer":
-        eq.manufacturer,
+            "manufacturer":
+                eq.manufacturer,
 
-    "age_days":
-        age_days,
+            "age_days":
+                age_days,
 
-    "maintenance_count":
-        maintenance_count,
+            "maintenance_count":
+                maintenance_count,
 
-    "breakdown_count":
-        breakdown_count,
+            "breakdown_count":
+                breakdown_count,
 
-    "total_downtime":
-        total_downtime,
+            "total_downtime":
+                total_downtime,
 
-    "avg_downtime":
-        avg_downtime,
+            "avg_downtime":
+                avg_downtime,
 
-    "days_since_last_maintenance":
-        days_since_last_maintenance,
+            "days_since_last_maintenance":
+                days_since_last_maintenance,
 
-    "days_since_last_breakdown":
-        days_since_last_breakdown,
+            "days_since_last_breakdown":
+                days_since_last_breakdown,
 
-    "failure_risk":
-        failure_risk
-})
+            "failure_risk":
+                failure_risk
+        })
 
     df = pd.DataFrame(dataset)
 
-    df.to_csv(
-    "equipment_failure_dataset.csv",
-    index=False
-)
+    print(df)
 
-    return df  
+    df.to_csv(
+        "equipment_failure_dataset.csv",
+        index=False
+    )
+
+    print(
+        "\nDataset saved as equipment_failure_dataset.csv"
+    )
+
+    return df
 
 
 if __name__ == "__main__":

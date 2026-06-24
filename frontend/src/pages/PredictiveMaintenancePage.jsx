@@ -19,7 +19,8 @@ import {
 } from "@mui/x-data-grid";
 
 import {
-    getPredictions
+    getPredictions,
+    getEquipmentHistory
 } from "../services/aiService";
 
 
@@ -31,6 +32,11 @@ export default function PredictiveMaintenancePage() {
 
 const [selectedEquipment, setSelectedEquipment] =
     useState(null);
+
+    const [history, setHistory] = useState({
+    maintenance_history: [],
+    breakdown_history: []
+});
 
     useEffect(() => {
         fetchPredictions();
@@ -165,6 +171,8 @@ const [selectedEquipment, setSelectedEquipment] =
         }
     ];
 
+    
+
 
     return (
         <Box p={3}>
@@ -238,11 +246,23 @@ const [selectedEquipment, setSelectedEquipment] =
         row.equipment_id
     }
     pageSizeOptions={[5, 10]}
-    onRowClick={(params) => {
-        setSelectedEquipment(params.row);
+    onRowClick={async (params) => {
+
+        setSelectedEquipment(
+            params.row
+        );
+
+        const data =
+            await getEquipmentHistory(
+                params.row.equipment_id
+            );
+
+        setHistory(data);
+
         setOpen(true);
+
     }}
-/>  
+/>
 
             </Paper>
 
@@ -433,6 +453,78 @@ const [selectedEquipment, setSelectedEquipment] =
                     )
                 )
             }
+
+            <Typography
+    variant="h6"
+    mt={3}
+    mb={1}
+>
+    Maintenance History
+</Typography>
+
+{
+    history.maintenance_history.length > 0
+        ? history.maintenance_history.map(
+            (item, index) => (
+
+                <Alert
+                    severity="success"
+                    sx={{ mb: 1 }}
+                    key={index}
+                >
+                    {item.date}
+                    {" — "}
+                    {item.maintenance_type}
+                    {" — "}
+                    {item.remarks}
+                </Alert>
+
+            )
+        )
+        : (
+            <Typography>
+                No maintenance history available.
+            </Typography>
+        )
+}
+
+
+<Typography
+    variant="h6"
+    mt={3}
+    mb={1}
+>
+    Breakdown History
+</Typography>
+
+{
+    history.breakdown_history.length > 0
+        ? history.breakdown_history.map(
+            (item, index) => (
+
+                <Alert
+                    severity="error"
+                    sx={{ mb: 1 }}
+                    key={index}
+                >
+                    {item.breakdown_date}
+                    {" — "}
+                    {item.cause}
+                    {" — "}
+                    {item.downtime_hours}
+                    {" hrs"}
+                    {" — "}
+                    {item.resolution}
+                </Alert>
+
+            )
+        )
+        : (
+            <Typography>
+                No breakdown history available.
+            </Typography>
+        )
+}
 
         </Box>
 
