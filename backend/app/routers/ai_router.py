@@ -1,13 +1,15 @@
-from fastapi import APIRouter
-import pandas as pd
-import joblib
-from app.models.maintenance import Maintenance
-from app.models.breakdown import Breakdown
-from app.database import get_session
-from fastapi import Depends
+from fastapi import APIRouter, Depends
 from sqlmodel import Session, select
 
+import joblib
+
+from app.database import get_session
+from app.models.maintenance import Maintenance
+from app.models.breakdown import Breakdown
+
 from app.ai.dataset import generate_dataset
+from app.ai.shap_explainer import explain_equipment
+
 
 router = APIRouter()
 
@@ -39,47 +41,83 @@ def get_predictions():
         )
 
         if risk_score >= 70:
+
             risk_level = "High"
+
             recommendation = (
                 "Schedule immediate inspection"
             )
 
         elif risk_score >= 40:
+
             risk_level = "Medium"
+
             recommendation = (
                 "Plan preventive maintenance"
             )
 
         else:
+
             risk_level = "Low"
+
             recommendation = (
                 "Continue monitoring"
             )
 
         results.append({
-    "equipment_id": row["equipment_id"],
-    "equipment_name": row["equipment_name"],
 
-    "department": row["department"],
-"status": row["status"],
-"installation_date": row["installation_date"],
-"location": row["location"],
-"manufacturer": row["manufacturer"],
+            "equipment_id":
+                row["equipment_id"],
 
-    "risk_score": risk_score,
-    "risk_level": risk_level,
-    "recommendation": recommendation,
+            "equipment_name":
+                row["equipment_name"],
 
-    "age_days": row["age_days"],
-    "maintenance_count": row["maintenance_count"],
-    "breakdown_count": row["breakdown_count"],
-    "total_downtime": row["total_downtime"],
-    "avg_downtime": row["avg_downtime"],
-    "days_since_last_maintenance":
-        row["days_since_last_maintenance"],
-    "days_since_last_breakdown":
-        row["days_since_last_breakdown"]
-})
+            "department":
+                row["department"],
+
+            "status":
+                row["status"],
+
+            "installation_date":
+                row["installation_date"],
+
+            "location":
+                row["location"],
+
+            "manufacturer":
+                row["manufacturer"],
+
+            "risk_score":
+                risk_score,
+
+            "risk_level":
+                risk_level,
+
+            "recommendation":
+                recommendation,
+
+            "age_days":
+                row["age_days"],
+
+            "maintenance_count":
+                row["maintenance_count"],
+
+            "breakdown_count":
+                row["breakdown_count"],
+
+            "total_downtime":
+                row["total_downtime"],
+
+            "avg_downtime":
+                row["avg_downtime"],
+
+            "days_since_last_maintenance":
+                row["days_since_last_maintenance"],
+
+            "days_since_last_breakdown":
+                row["days_since_last_breakdown"]
+
+        })
 
     return results
 
@@ -105,17 +143,25 @@ def get_equipment_history(
     ).all()
 
     return {
+
         "maintenance_history": [
+
             {
-                "date": m.date,
+                "date":
+                    m.date,
+
                 "maintenance_type":
                     m.maintenance_type,
-                "remarks": m.remarks
+
+                "remarks":
+                    m.remarks
             }
+
             for m in maintenances
         ],
 
         "breakdown_history": [
+
             {
                 "breakdown_date":
                     b.breakdown_date,
@@ -129,6 +175,77 @@ def get_equipment_history(
                 "resolution":
                     b.resolution
             }
+
             for b in breakdowns
         ]
     }
+
+
+@router.get("/shap/{equipment_id}")
+def get_shap_explanation(
+    equipment_id: int
+):
+
+    df = generate_dataset()
+
+    equipment = df[
+        df["equipment_id"] == equipment_id
+    ]
+
+    if equipment.empty:
+
+        return {
+            "error":
+                "Equipment not found"
+        }
+
+    features = equipment[[
+
+        "age_days",
+
+        "maintenance_count",
+
+        "breakdown_count",
+
+        "total_downtime",
+
+        "avg_downtime",
+
+        "days_since_last_maintenance",
+
+        "days_since_last_breakdown"
+
+    ]]
+
+    shap_values = explain_equipment(
+        features
+    )
+
+    values = shap_values[0, :, 1]
+
+    result = []
+
+    for i, feature in enumerate(
+        features.columns
+    ):
+
+        result.append({
+
+            "feature":
+                feature,
+
+            "impact":
+                round(
+                    float(values[i]),
+                    4
+                )
+
+        })
+
+    result.sort(
+        key=lambda x:
+        abs(x["impact"]),
+        reverse=True
+    )
+
+    return result
