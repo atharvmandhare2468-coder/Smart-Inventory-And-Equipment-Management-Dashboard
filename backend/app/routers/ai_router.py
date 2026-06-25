@@ -13,6 +13,9 @@ from app.ai.anomaly_detector import (
     detect_anomalies
 )
 
+from app.ai.rul_predictor import (
+    calculate_rul
+)
 
 router = APIRouter()
 
@@ -293,5 +296,18 @@ def get_anomalies():
                 ]
 
         })
+
+    return results
+
+
+@router.get("/rul")
+def get_rul():
+
+    results = calculate_rul()
+
+    results.sort(
+        key=lambda x:
+        x["rul_days"]
+    )
 
     return results

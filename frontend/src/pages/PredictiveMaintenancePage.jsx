@@ -32,7 +32,8 @@ import {
     getPredictions,
     getEquipmentHistory,
     getShapExplanation,
-    getAnomalies
+    getAnomalies,
+    getRUL
 } from "../services/aiService";
 
 
@@ -60,6 +61,9 @@ const [shapData,
 const [anomalies,
     setAnomalies] = useState([]);
 
+const [rulData,
+    setRulData] = useState([]);
+
     const fetchPredictions = async () => {
         try {
             const data = await getPredictions();
@@ -77,6 +81,11 @@ const [anomalies,
 setAnomalies(
     anomalyData
 );
+
+const rul =
+    await getRUL();
+
+setRulData(rul);
 
         } catch (error) {
             console.error(error);
@@ -149,6 +158,12 @@ setAnomalies(
 
     return reasons;
 };
+
+const selectedRUL = rulData.find(
+    item =>
+        item.equipment_id ===
+        selectedEquipment?.equipment_id
+);
 
     const columns = [
         {
@@ -357,6 +372,53 @@ setAnomalies(
 </Paper>
 
 
+<Paper sx={{ mt: 3, p: 2 }}>
+
+    <Typography
+        variant="h6"
+        gutterBottom
+    >
+        Equipment Health Ranking
+    </Typography>
+
+    {
+        rulData.map(item => (
+
+            <Alert
+                key={item.equipment_id}
+                severity={
+                    item.health_score < 60
+                        ? "error"
+                        : item.health_score < 80
+                        ? "warning"
+                        : "success"
+                }
+                sx={{ mb: 1 }}
+            >
+
+                <strong>
+                    {item.equipment_name}
+                </strong>
+
+                {" | Health: "}
+
+                {item.health_score}/100
+
+                {" | RUL: "}
+
+                {item.rul_days}
+
+                {" days"}
+
+            </Alert>
+
+        ))
+    }
+
+</Paper>
+
+
+
             <Dialog
     open={open}
     onClose={() => setOpen(false)}
@@ -365,9 +427,7 @@ setAnomalies(
 >
 
     <DialogTitle>
-
         {selectedEquipment?.equipment_name}
-
     </DialogTitle>
 
     <DialogContent>
@@ -456,6 +516,24 @@ setAnomalies(
                 {" "}
                 {selectedEquipment.recommendation}
             </Typography>
+
+            <Typography mb={1}>
+    Health Score:
+    {" "}
+    <strong>
+        {selectedRUL?.health_score ?? "N/A"}/100
+    </strong>
+</Typography>
+
+<Typography mb={2}>
+    Remaining Useful Life:
+    {" "}
+    <strong>
+        {selectedRUL?.rul_days ?? "N/A"} Days
+    </strong>
+</Typography>
+
+            
 
             {/* Feature Details */}
 
@@ -672,6 +750,8 @@ setAnomalies(
         </BarChart>
     </ResponsiveContainer>
 </Paper>
+
+
 
 {
     shapData.map(

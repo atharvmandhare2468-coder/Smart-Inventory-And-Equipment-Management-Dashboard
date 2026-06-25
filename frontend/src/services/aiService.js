@@ -45,3 +45,13 @@ async () => {
 
     return response.data;
 };
+
+export const getRUL = async () => {
+
+    const response =
+        await axios.get(
+            `${API_URL}/ai/rul`
+        );
+
+    return response.data;
+};
