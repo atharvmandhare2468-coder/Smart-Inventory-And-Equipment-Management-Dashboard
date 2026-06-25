@@ -21,3 +21,27 @@ export const getEquipmentHistory =
 
         return response.data;
     };
+
+
+export const getShapExplanation =
+async (equipmentId) => {
+
+    const response =
+        await axios.get(
+            `${API_URL}/ai/shap/${equipmentId}`
+        );
+
+    return response.data;
+};
+
+
+export const getAnomalies =
+async () => {
+
+    const response =
+        await axios.get(
+            `${API_URL}/ai/anomalies`
+        );
+
+    return response.data;
+};

@@ -12,6 +12,16 @@ import {
     Alert
 } from "@mui/material";
 
+import {
+    BarChart,
+    Bar,
+    XAxis,
+    YAxis,
+    CartesianGrid,
+    Tooltip,
+    ResponsiveContainer
+} from "recharts";
+
 import { useEffect, useState } from "react";
 
 import {
@@ -20,7 +30,9 @@ import {
 
 import {
     getPredictions,
-    getEquipmentHistory
+    getEquipmentHistory,
+    getShapExplanation,
+    getAnomalies
 } from "../services/aiService";
 
 
@@ -38,9 +50,15 @@ const [selectedEquipment, setSelectedEquipment] =
     breakdown_history: []
 });
 
+const [shapData,
+    setShapData] = useState([]);
+
     useEffect(() => {
         fetchPredictions();
     }, []);
+
+const [anomalies,
+    setAnomalies] = useState([]);
 
     const fetchPredictions = async () => {
         try {
@@ -52,6 +70,13 @@ const [selectedEquipment, setSelectedEquipment] =
             );
 
             setPredictions(data);
+
+            const anomalyData =
+    await getAnomalies();
+
+setAnomalies(
+    anomalyData
+);
 
         } catch (error) {
             console.error(error);
@@ -234,6 +259,19 @@ const [selectedEquipment, setSelectedEquipment] =
                     </Paper>
                 </Grid>
 
+
+                <Grid size={{ xs: 12, md: 3 }}>
+    <Paper sx={{ p: 2 }}>
+        <Typography>
+            Anomalies
+        </Typography>
+
+        <Typography variant="h4">
+            {anomalies.length}
+        </Typography>
+    </Paper>
+</Grid>
+
             </Grid>
 
 
@@ -246,25 +284,77 @@ const [selectedEquipment, setSelectedEquipment] =
         row.equipment_id
     }
     pageSizeOptions={[5, 10]}
-    onRowClick={async (params) => {
+   onRowClick={async (params) => {
 
-        setSelectedEquipment(
-            params.row
+    setSelectedEquipment(
+        params.row
+    );
+
+    const historyData =
+        await getEquipmentHistory(
+            params.row.equipment_id
         );
 
-        const data =
-            await getEquipmentHistory(
-                params.row.equipment_id
-            );
+    setHistory(
+        historyData
+    );
 
-        setHistory(data);
+    const shapExplanation =
+        await getShapExplanation(
+            params.row.equipment_id
+        );
 
-        setOpen(true);
+    setShapData(
+        shapExplanation
+    );
 
-    }}
+    setOpen(true);
+}}
 />
 
             </Paper>
+
+
+            <Paper sx={{ mt: 3, p: 2 }}>
+
+    <Typography
+        variant="h6"
+        gutterBottom
+    >
+        ⚠ Anomalies Detected
+    </Typography>
+
+    {
+        anomalies.map(
+            (item) => (
+
+                <Alert
+                    severity="warning"
+                    sx={{ mb: 1 }}
+                    key={
+                        item.equipment_id
+                    }
+                >
+
+                    {item.equipment_name}
+
+                    {" | Breakdowns: "}
+
+                    {item.breakdown_count}
+
+                    {" | Downtime: "}
+
+                    {item.total_downtime}
+
+                    {" hrs"}
+
+                </Alert>
+
+            )
+        )
+    }
+
+</Paper>
 
 
             <Dialog
@@ -524,6 +614,85 @@ const [selectedEquipment, setSelectedEquipment] =
                 No breakdown history available.
             </Typography>
         )
+}
+
+<Typography
+    variant="h6"
+    mt={3}
+    mb={1}
+>
+    SHAP AI Explanation
+</Typography>
+
+<Paper
+    sx={{
+        mt: 2,
+        p: 2,
+        height: 350
+    }}
+>
+    <Typography
+        variant="h6"
+        gutterBottom
+    >
+        SHAP Feature Importance
+    </Typography>
+
+    <ResponsiveContainer
+        width="100%"
+        height="100%"
+    >
+        <BarChart
+            data={shapData}
+            layout="vertical"
+            margin={{
+                top: 10,
+                right: 20,
+                left: 50,
+                bottom: 10
+            }}
+        >
+            <CartesianGrid strokeDasharray="3 3" />
+
+            <XAxis
+                type="number"
+            />
+
+            <YAxis
+                dataKey="feature"
+                type="category"
+                width={150}
+            />
+
+            <Tooltip />
+
+            <Bar
+                dataKey="impact"
+            />
+        </BarChart>
+    </ResponsiveContainer>
+</Paper>
+
+{
+    shapData.map(
+        (item, index) => (
+
+            <Alert
+                key={index}
+                severity="info"
+                sx={{ mb: 1 }}
+            >
+                <strong>
+                    {item.feature}
+                </strong>
+
+                {" : "}
+
+                {item.impact}
+            </Alert>
+
+        )
+    )
 }
 
         </Box>

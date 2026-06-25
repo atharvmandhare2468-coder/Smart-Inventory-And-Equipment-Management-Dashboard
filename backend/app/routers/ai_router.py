@@ -9,6 +9,9 @@ from app.models.breakdown import Breakdown
 
 from app.ai.dataset import generate_dataset
 from app.ai.shap_explainer import explain_equipment
+from app.ai.anomaly_detector import (
+    detect_anomalies
+)
 
 
 router = APIRouter()
@@ -249,3 +252,46 @@ def get_shap_explanation(
     )
 
     return result
+
+
+@router.get("/anomalies")
+def get_anomalies():
+
+    df = detect_anomalies()
+
+    anomalies = df[
+        df["anomaly"] == -1
+    ]
+
+    results = []
+
+    for _, row in anomalies.iterrows():
+
+        results.append({
+
+            "equipment_id":
+                row["equipment_id"],
+
+            "equipment_name":
+                row["equipment_name"],
+
+            "department":
+                row["department"],
+
+            "status":
+                row["status"],
+
+            "breakdown_count":
+                row["breakdown_count"],
+
+            "total_downtime":
+                row["total_downtime"],
+
+            "days_since_last_breakdown":
+                row[
+                    "days_since_last_breakdown"
+                ]
+
+        })
+
+    return results
